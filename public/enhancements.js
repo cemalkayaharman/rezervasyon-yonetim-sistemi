@@ -318,15 +318,8 @@
   function saveAdvancedSettings() {
     const app = window.__app;
     const s = app.data.settings;
-    const messageTemplates = {
-      ...s.messageTemplates,
-      reservation: $('adv-template-reservation').value,
-      payment: $('adv-template-payment').value,
-      requirements: $('adv-template-requirements').value,
-      installmentReminder: $('adv-template-installment').value
-    };
     Object.assign(s, {
-      businessName: $('adv-company-name').value.trim(),
+      businessName: $('adv-company-name').value.trim() || s.businessName,
       businessPhone: $('adv-company-phone').value.trim(),
       businessEmail: $('adv-company-email').value.trim(),
       taxInfo: $('adv-company-tax').value.trim(),
@@ -336,10 +329,12 @@
       graceMinutes: Number($('adv-grace').value || 0),
       autoStatusByDateTime: $('adv-auto-status').checked,
       autoPaymentByAmount: $('adv-auto-payment').checked,
-      messageTemplates
+      messageTemplates: { reservation: $('adv-template-reservation').value, payment: $('adv-template-payment').value }
     });
     s.dashboardKicker = $('adv-dashboard-kicker').value.trim();
     s.dashboardTitle = $('adv-dashboard-title').value.trim();
+    s.messageTemplates.requirements = $('adv-template-requirements').value;
+    s.messageTemplates.installmentReminder = $('adv-template-installment').value;
     if (app.pendingAppIcon) {
       s.appIcon = app.pendingAppIcon;
       app.pendingAppIcon = null;
@@ -349,24 +344,23 @@
 
   function fillAdvancedSettings() {
     const s = window.__app?.data?.settings;
-    const card = $('advanced-settings');
-    if (!s || !card || card.contains(document.activeElement)) return;
+    if (!s || !$('advanced-settings')) return;
     $('adv-company-name').value = s.businessName || '';
     $('adv-company-phone').value = s.businessPhone || '';
     $('adv-company-email').value = s.businessEmail || '';
     $('adv-company-tax').value = s.taxInfo || '';
     $('adv-company-address').value = s.businessAddress || '';
-    $('adv-dashboard-kicker').value = s.dashboardKicker ?? 'Rent A Car Yönetim Paneli';
-    $('adv-dashboard-title').value = s.dashboardTitle ?? 'Filo ve Rezervasyon Durumu';
+    $('adv-dashboard-kicker').value = s.dashboardKicker || 'Rent A Car Yönetim Paneli';
+    $('adv-dashboard-title').value = s.dashboardTitle || 'Filo ve Rezervasyon Durumu';
     $('adv-km-limit').value = s.defaultKmLimit ?? 250;
     $('adv-km-fee').value = s.defaultKmOverageFee ?? 0;
     $('adv-grace').value = s.graceMinutes ?? 0;
     $('adv-auto-status').checked = s.autoStatusByDateTime !== false;
     $('adv-auto-payment').checked = s.autoPaymentByAmount !== false;
-    $('adv-template-reservation').value = s.messageTemplates?.reservation ?? 'Sayın {musteri_adi}, {arac_plaka} plakalı araç için rezervasyonunuz onaylandı. Alış: {alis_tarihi}, iade: {iade_tarihi}. {firma_adi}';
-    $('adv-template-payment').value = s.messageTemplates?.payment ?? 'Sayın {musteri_adi}, kalan bakiyeniz {kalan_bakiye}. {firma_adi}';
-    $('adv-template-requirements').value = s.messageTemplates?.requirements ?? defaultRequirementsTemplate;
-    $('adv-template-installment').value = s.messageTemplates?.installmentReminder ?? defaultInstallmentTemplate;
+    $('adv-template-reservation').value = s.messageTemplates?.reservation || 'Sayın {musteri_adi}, {arac_plaka} plakalı araç için rezervasyonunuz onaylandı. Alış: {alis_tarihi}, iade: {iade_tarihi}. {firma_adi}';
+    $('adv-template-payment').value = 'Sayın {musteri_adi}, kalan bakiyeniz {kalan_bakiye}. {firma_adi}';
+    $('adv-template-requirements').value = s.messageTemplates?.requirements || defaultRequirementsTemplate;
+    $('adv-template-installment').value = s.messageTemplates?.installmentReminder || defaultInstallmentTemplate;
     if (s.contractTemplateImage) { $('adv-contract-preview').style.backgroundImage = `url("${s.contractTemplateImage}")`; $('adv-contract-preview').classList.remove('hidden'); }
     if (s.appIcon) { $('adv-app-icon-preview').style.backgroundImage = `url("${s.appIcon}")`; $('adv-app-icon-preview').classList.remove('hidden'); }
   }
@@ -685,7 +679,7 @@
     document.addEventListener('change', (event)=>{if(event.target?.matches('#form-res-payment-status'))event.target.dataset.manual='true';});
     const observer=new MutationObserver(()=>{removePhoneConnect();addLoginUsername();attachOcrTools();addRentalFields();addCustomerAndVehicleDetails();});
     observer.observe(document.body,{childList:true,subtree:true});
-    setInterval(()=>{if($('reservation-modal')&&!$('reservation-modal').classList.contains('hidden'))addRentalFields();},800);
+    setInterval(()=>{if($('reservation-modal')&&!$('reservation-modal').classList.contains('hidden')){addRentalFields();} if(app.currentTab==='settings')fillAdvancedSettings();},800);
   }
 
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
