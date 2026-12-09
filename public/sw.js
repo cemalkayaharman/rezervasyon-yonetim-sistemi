@@ -1,5 +1,5 @@
 // RezervPro Service Worker
-const CACHE_NAME = 'rezervpro-v6-editable-settings';
+const CACHE_NAME = 'rezervpro-v5-installment-fields';
 const ASSETS_TO_CACHE = ['./','./index.html','./app.js','./enhancements.js','./styles.css','./manifest.json','./icon-192.png','./icon-512.png'];
 
 self.addEventListener('install', event => {
@@ -23,7 +23,7 @@ self.addEventListener('fetch', event => {
       if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) return response;
       const html = await response.text();
       if (html.includes('enhancements.js')) return new Response(html, {status: response.status, statusText: response.statusText, headers: response.headers});
-      const injected = html.replace(/<\/body>/i, '<script src="./enhancements.js?v=6"></script></body>');
+      const injected = html.replace(/<\/body>/i, '<script src="./enhancements.js?v=5"></script></body>');
       const headers = new Headers(response.headers);
       headers.delete('content-length');
       return new Response(injected, {status: response.status, statusText: response.statusText, headers});
@@ -31,7 +31,7 @@ self.addEventListener('fetch', event => {
       const cached = await caches.match(event.request) || await caches.match('./index.html');
       if (!cached) throw new Error('Offline page unavailable');
       const html = await cached.text();
-      const injected = html.includes('enhancements.js') ? html : html.replace(/<\/body>/i, '<script src="./enhancements.js?v=6"></script></body>');
+      const injected = html.includes('enhancements.js') ? html : html.replace(/<\/body>/i, '<script src="./enhancements.js?v=5"></script></body>');
       const headers = new Headers(cached.headers); headers.set('content-type','text/html; charset=utf-8'); headers.delete('content-length');
       return new Response(injected,{headers});
     }));
