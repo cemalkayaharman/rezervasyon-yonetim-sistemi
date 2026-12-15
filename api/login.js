@@ -5,10 +5,7 @@ export default async function handler(req, res) {
   if (!hasAppHeader(req)) return send(res, 403, { error: 'Geçersiz istek' });
 
   try {
-    const { username: submittedUsername, password } = await readJson(req);
-    const username = submittedUsername === undefined || (typeof submittedUsername === 'string' && !submittedUsername.trim())
-      ? process.env.APP_USERNAME || 'admin'
-      : submittedUsername;
+    const { username, password } = await readJson(req);
     if (!checkCredentials(username, password)) {
       await new Promise(resolve => setTimeout(resolve, 800));
       return send(res, 401, { error: 'Kullanıcı adı veya şifre hatalı' });
