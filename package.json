@@ -6,8 +6,7 @@
   "packageManager": "pnpm@12.3.4",
   "scripts": {
     "dev": "node dev-server.mjs",
-    "seed": "node scripts/seed.mjs",
-    "test": "node --test"
+    "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0"
